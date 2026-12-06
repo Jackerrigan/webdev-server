@@ -1,8 +1,7 @@
 import { v4 as uuidv4 } from "uuid";
 import model from "./model";
 function findAllCourses() {
-  // return Database.courses;
-  return model.find();
+  return model.find({}, { name: 1, description: 1 });
 }
 function findCourseById(courseId) {
   return model.findById(courseId);

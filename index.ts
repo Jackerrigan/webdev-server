@@ -56,8 +56,8 @@ app.get("/api/db-status", (req, res) => {
 });
 UserRoutes(app, db);
 CourseRoutes(app, db);
-ModuleRoutes(app, db);
-AssignmentRoutes(app, db);
+ModuleRoutes(app);
+AssignmentRoutes(app);
 EnrollmentsRoute(app, db);
 TodoRoutes(app);
 app.listen(process.env.PORT || 4000);
