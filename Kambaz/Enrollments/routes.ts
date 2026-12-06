@@ -25,7 +25,25 @@ export default function enrollmentsRoute(app, db) {
     dao.unenrollUserFromCourse(uid, req.params.cid);
     res.sendStatus(200);
   };
-
+  const findCoursesForEnrolledUser = async (req, res) => {
+    let { userId } = req.params;
+    if (userId === "current") {
+      const currentUser = req.session["currentUser"];
+      if (!currentUser) {
+        res.sendStatus(401);
+        return;
+      }
+      userId = currentUser._id;
+    }
+    const courses = await EnrollmentsDao.findCoursesForUser(userId);
+    res.json(courses);
+  };
+  const deleteCourse = async (req, res) => {
+    const { courseId } = req.params;
+    await EnrollmentsDao.unenrollAllUsersFromCourse(courseId);
+    const status = await dao.deleteCourse(courseId);
+    res.send(status);
+  };
   app.post("/api/users/:uid/courses/:cid", enrollIntoCourse);
   app.delete("/api/users/:uid/courses/:cid", unenrollFromCourse);
 }

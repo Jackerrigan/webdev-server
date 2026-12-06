@@ -1,23 +1,35 @@
 import { v4 as uuidv4 } from "uuid";
-export default function UsersDao(db) {
-  let { users } = db;
+import model from "./model";
+export default function UsersDao() {
+  const findAllUsers = () => model.find();
+  const findUserById = (userId) => model.findById(userId);
+  const findUserByUsername = (username) =>
+    model.findOne({ username: username });
+  const findUserByCredentials = (username, password) =>
+    model.findOne({ username, password });
+  const updateUser = (userId, user) =>
+    model.updateOne({ _id: userId }, { $set: user });
   const createUser = (user) => {
     const newUser = { ...user, _id: uuidv4() };
-    users = [...users, newUser];
-    return newUser;
+    return model.create(newUser);
   };
-  const findUserByUsername = (username) =>
-    users.find((user) => user.username === username);
-  const findUserByCredentials = (username, password) =>
-    users.find((u) => u.username === username && u.password === password);
-  const findUserById = (userId) => users.find((u) => u._id === userId);
-  const updateUser = (userId, user) =>
-    (users = users.map((u) => (u._id === userId ? { ...u, ...user } : u)));
+  const findUsersByRole = (role) => model.find({ role });
+  const findUsersByPartialName = (partialName) => {
+    const regex = new RegExp(partialName, "i");
+    return model.find({
+      $or: [{ firstName: { $regex: regex } }, { lastName: { $regex: regex } }],
+    });
+  };
+  const deleteUser = (userId) => model.findByIdAndDelete(userId);
   return {
     createUser,
+    findAllUsers,
+    findUserById,
     findUserByUsername,
     findUserByCredentials,
-    findUserById,
+    findUsersByRole,
+    findUsersByPartialName,
     updateUser,
+    deleteUser,
   };
 }

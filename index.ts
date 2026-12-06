@@ -11,10 +11,18 @@ import EnrollmentsRoute from "./Kambaz/Enrollments/routes";
 import ModuleRoutes from "./Kambaz/Modules/routes";
 import UserRoutes from "./Kambaz/Users/routes";
 import Lab5 from "./Lab5";
+import TodoRoutes from "./Lab6/Todos/routes";
 
 const CONNECTION_STRING =
   process.env.DATABASE_CONNECTION_STRING || "mongodb://127.0.0.1:27017/kambaz";
-await mongoose.connect(CONNECTION_STRING);
+mongoose
+  .connect(CONNECTION_STRING)
+  .then(() => console.log("MongoDB connected:", mongoose.connection.name))
+  .catch((err) => console.error("MongoDB connection error:", err));
+mongoose.connection.on("disconnected", () =>
+  console.log("MongoDB disconnected"),
+);
+console.log(CONNECTION_STRING);
 
 const app = express();
 app.use(
@@ -38,11 +46,22 @@ if (process.env.SERVER_ENV !== "development") {
 
 app.use(session(sessionOptions));
 app.use(express.json());
+const dbStatus = (req: express.Request, res: express.Response) => {
+  const states = ["disconnected", "connected", "connecting", "disconnecting"];
+  res.json({
+    status: states[mongoose.connection.readyState],
+    database: mongoose.connection.name,
+    host: mongoose.connection.host,
+  });
+};
+app.get("/api/db-status", dbStatus);
+app.get("/lab6/status", dbStatus);
 UserRoutes(app, db);
 CourseRoutes(app, db);
-ModuleRoutes(app, db);
-AssignmentRoutes(app, db);
+ModuleRoutes(app);
+AssignmentRoutes(app);
 EnrollmentsRoute(app, db);
+TodoRoutes(app);
 app.listen(process.env.PORT || 4000);
 Lab5(app);
 Hello(app);
