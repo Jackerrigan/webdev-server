@@ -46,14 +46,16 @@ if (process.env.SERVER_ENV !== "development") {
 
 app.use(session(sessionOptions));
 app.use(express.json());
-app.get("/api/db-status", (req, res) => {
+const dbStatus = (req: express.Request, res: express.Response) => {
   const states = ["disconnected", "connected", "connecting", "disconnecting"];
   res.json({
     status: states[mongoose.connection.readyState],
     database: mongoose.connection.name,
     host: mongoose.connection.host,
   });
-});
+};
+app.get("/api/db-status", dbStatus);
+app.get("/lab6/status", dbStatus);
 UserRoutes(app, db);
 CourseRoutes(app, db);
 ModuleRoutes(app);
