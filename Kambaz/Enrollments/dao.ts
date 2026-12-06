@@ -1,4 +1,6 @@
-export default function EnrollmentsDao(db) {
+import model from "./model";
+
+export default function EnrollmentsDao() {
   function enrollUserInCourse(userId, courseId) {
     return model.create({
       user: userId,
@@ -17,5 +19,16 @@ export default function EnrollmentsDao(db) {
     return model.deleteMany({ course: courseId });
   }
 
-  return { enrollUserInCourse, unenrollUserFromCourse };
+  async function findUsersForCourse(courseId) {
+    const enrollments = await model.find({ course: courseId }).populate("user");
+    return enrollments.map((enrollment) => enrollment.user);
+  }
+
+  return {
+    enrollUserInCourse,
+    unenrollUserFromCourse,
+    findCoursesForUser,
+    unenrollAllUsersFromCourse,
+    findUsersForCourse,
+  };
 }

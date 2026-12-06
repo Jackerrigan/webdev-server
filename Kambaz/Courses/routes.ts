@@ -1,9 +1,9 @@
 import EnrollmentsDao from "../Enrollments/dao";
 import CoursesDao from "./dao";
-export default function CourseRoutes(app, db) {
-  const dao = CoursesDao(db);
-  const enrollmentsDao = EnrollmentsDao(db);
-  const findCoursesForEnrolledUser = (req, res) => {
+export default function CourseRoutes(app) {
+  const dao = CoursesDao();
+  const enrollmentsDao = EnrollmentsDao();
+  const findCoursesForEnrolledUser = async (req, res) => {
     let { userId } = req.params;
     if (userId === "current") {
       const currentUser = req.session["currentUser"];
@@ -13,10 +13,11 @@ export default function CourseRoutes(app, db) {
       }
       userId = currentUser._id;
     }
-    res.json(dao.findCoursesForEnrolledUser(userId));
+    res.json(await enrollmentsDao.findCoursesForUser(userId));
   };
   const deleteCourse = async (req, res) => {
     const { courseId } = req.params;
+    await enrollmentsDao.unenrollAllUsersFromCourse(courseId);
     const status = await dao.deleteCourse(courseId);
     res.send(status);
   };

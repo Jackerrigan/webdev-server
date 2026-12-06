@@ -57,10 +57,10 @@ const dbStatus = (req: express.Request, res: express.Response) => {
 app.get("/api/db-status", dbStatus);
 app.get("/lab6/status", dbStatus);
 UserRoutes(app, db);
-CourseRoutes(app, db);
+CourseRoutes(app);
 ModuleRoutes(app);
 AssignmentRoutes(app);
-EnrollmentsRoute(app, db);
+EnrollmentsRoute(app);
 TodoRoutes(app);
 app.listen(process.env.PORT || 4000);
 Lab5(app);
